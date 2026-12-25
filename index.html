@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Open your apps</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    main {
+      width: min(100%, 34rem);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 0.75rem 0 1.75rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: 0.75rem;
+    }
+
+    .app {
+      min-height: 5rem;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border: 1px solid #374151;
+      border-radius: 1rem;
+      background: #1f2937;
+      color: inherit;
+      font-size: 1rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .app:hover {
+      background: #374151;
+      transform: translateY(-2px);
+    }
+
+    .app:focus-visible {
+      outline: 3px solid #a5b4fc;
+      outline-offset: 3px;
+    }
+
+    .icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 0.8rem;
+      background: #374151;
+      font-size: 1.15rem;
+    }
+
+    .note {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-left: 3px solid #818cf8;
+      border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+      background: #1f2937;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Open your apps</h1>
+    <p class="intro">Choose an app to continue. If it is installed, Android may open it; otherwise, its website will open in your browser.</p>
+
+    <nav class="apps" aria-label="Apps">
+      <a class="app" href="https://www.instagram.com/">
+        <span class="icon" aria-hidden="true">IG</span>
+        <span>Instagram</span>
+      </a>
+      <a class="app" href="https://www.facebook.com/">
+        <span class="icon" aria-hidden="true">f</span>
+        <span>Facebook</span>
+      </a>
+      <a class="app" href="https://www.messenger.com/">
+        <span class="icon" aria-hidden="true">M</span>
+        <span>Messenger</span>
+      </a>
+      <a class="app" href="https://www.tiktok.com/">
+        <span class="icon" aria-hidden="true">Tk</span>
+        <span>TikTok</span>
+      </a>
+      <a class="app" href="https://web.whatsapp.com/">
+        <span class="icon" aria-hidden="true">W</span>
+        <span>WhatsApp</span>
+      </a>
+    </nav>
+
+    <p class="note">Android and each app decide whether a link opens the app or the website. This page cannot detect every installed app or force an app to open. You can still use the website in your browser.</p>
+  </main>
+</body>
+</html>
