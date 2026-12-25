@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Open your apps</title>
+  <meta name="theme-color" content="#11110f">
+  <link rel="icon" href="data:,">
+  <title>Pocket Beat — Drum Machine</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111827;
-      color: #f9fafb;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #11110f;
+      color: #f3f0e9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #89877f;
+      --line: #33322d;
+      --accent: #ff744d;
     }
 
     * {
@@ -20,111 +26,556 @@
     body {
       min-height: 100vh;
       margin: 0;
-      padding: 2rem 1rem;
-      display: grid;
-      place-items: center;
+      padding: 2rem 1.25rem 3rem;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgb(255 116 77 / 8%), transparent 42rem),
+        #11110f;
     }
 
-    main {
-      width: min(100%, 34rem);
+    button,
+    input {
+      font: inherit;
+    }
+
+    .machine {
+      width: min(100%, 53rem);
+      margin: 0 auto;
+    }
+
+    .topbar,
+    .brand,
+    .status,
+    .controls,
+    .volume-control,
+    .pad-heading,
+    .pad-label,
+    .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar,
+    .pad-heading,
+    .footer {
+      justify-content: space-between;
+    }
+
+    .brand {
+      gap: 0.65rem;
+      color: #f3f0e9;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .brand-mark {
+      width: 1.8rem;
+      height: 1.8rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid #615047;
+      border-radius: 0.55rem;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .status {
+      gap: 0.55rem;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .status-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: #77756e;
+      box-shadow: 0 0 0 0 rgb(255 116 77 / 0%);
+      transition: background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .status.is-ready .status-dot {
+      background: #93cf9a;
+      box-shadow: 0 0 0 4px rgb(147 207 154 / 12%);
+    }
+
+    .intro {
+      margin: clamp(3rem, 9vw, 5.75rem) 0 2.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.8rem;
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(2rem, 8vw, 3rem);
-      letter-spacing: -0.04em;
+      font-size: clamp(2.65rem, 8vw, 4.65rem);
+      font-weight: 750;
+      letter-spacing: -0.075em;
+      line-height: 0.98;
     }
 
-    .intro {
-      margin: 0.75rem 0 1.75rem;
-      color: #cbd5e1;
+    .subtitle {
+      margin: 1rem 0 0;
+      color: #aaa79e;
+      font-size: 0.98rem;
       line-height: 1.6;
     }
 
-    .apps {
+    .pad-heading {
+      margin-bottom: 0.9rem;
+    }
+
+    .section-label {
+      margin: 0;
+      color: #d7d3ca;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .pad-count {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pads {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.8rem;
     }
 
-    .app {
-      min-height: 5rem;
+    .pad {
+      --pad-accent: #ff744d;
+      position: relative;
+      min-height: 9.2rem;
       padding: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      border: 1px solid #374151;
-      border-radius: 1rem;
-      background: #1f2937;
+      overflow: hidden;
+      border: 1px solid #3b3933;
+      border-radius: 0.95rem;
+      background: linear-gradient(145deg, #24231f, #1a1916 75%);
       color: inherit;
-      font-size: 1rem;
-      font-weight: 650;
-      text-decoration: none;
-      transition: background-color 140ms ease, transform 140ms ease;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .app:hover {
-      background: #374151;
+    .pad::after {
+      position: absolute;
+      right: -2.2rem;
+      bottom: -3.2rem;
+      width: 7rem;
+      height: 7rem;
+      border-radius: 50%;
+      background: var(--pad-accent);
+      content: "";
+      opacity: 0.04;
+      filter: blur(1.7rem);
+      transition: opacity 140ms ease;
+    }
+
+    .pad:hover {
+      border-color: #60574f;
       transform: translateY(-2px);
     }
 
-    .app:focus-visible {
-      outline: 3px solid #a5b4fc;
+    .pad:focus-visible {
+      outline: 2px solid var(--pad-accent);
       outline-offset: 3px;
     }
 
-    .icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      border-radius: 0.8rem;
-      background: #374151;
-      font-size: 1.15rem;
+    .pad.is-playing {
+      border-color: var(--pad-accent);
+      background: linear-gradient(145deg, #302923, #211d19 78%);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--pad-accent) 18%, transparent), 0 0 2rem color-mix(in srgb, var(--pad-accent) 15%, transparent);
+      transform: scale(0.985);
     }
 
-    .note {
-      margin-top: 1.5rem;
-      padding: 1rem;
-      border-left: 3px solid #818cf8;
-      border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
-      background: #1f2937;
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      line-height: 1.55;
+    .pad.is-playing::after {
+      opacity: 0.2;
+    }
+
+    .pad-label {
+      position: relative;
+      z-index: 1;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .pad-name {
+      font-size: clamp(0.8rem, 2.5vw, 0.93rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pad-key {
+      min-width: 1.55rem;
+      padding: 0.24rem 0.35rem;
+      border: 1px solid #49463e;
+      border-radius: 0.35rem;
+      color: #c5c0b5;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .pad-kind {
+      position: absolute;
+      z-index: 1;
+      bottom: 1rem;
+      left: 1rem;
+      color: #8e8a81;
+      font-size: 0.64rem;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+      padding: 1rem 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .volume-control {
+      gap: 0.85rem;
+      color: #b6b2a8;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .volume-control input {
+      width: 8rem;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .volume-value {
+      width: 2.4rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-align: right;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.5;
+    }
+
+    .hint kbd {
+      color: #e8e3d8;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .footer {
+      gap: 1rem;
+      margin-top: 1.15rem;
+      color: #66645e;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    .footer span:last-child {
+      text-align: right;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 1.2rem 1rem 2rem;
+      }
+
+      .intro {
+        margin-top: 3.2rem;
+        margin-bottom: 2rem;
+      }
+
+      .pads {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+
+      .pad {
+        min-height: 7.5rem;
+        padding: 0.85rem;
+      }
+
+      .pad-kind {
+        bottom: 0.85rem;
+        left: 0.85rem;
+      }
+
+      .controls {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .footer span:last-child {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Open your apps</h1>
-    <p class="intro">Choose an app to continue. If it is installed, Android may open it; otherwise, its website will open in your browser.</p>
+  <main class="machine">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span> POCKET BEAT</div>
+      <div class="status" id="audio-status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">TAP A PAD TO START</span>
+      </div>
+    </header>
 
-    <nav class="apps" aria-label="Apps">
-      <a class="app" href="https://www.instagram.com/">
-        <span class="icon" aria-hidden="true">IG</span>
-        <span>Instagram</span>
-      </a>
-      <a class="app" href="https://www.facebook.com/">
-        <span class="icon" aria-hidden="true">f</span>
-        <span>Facebook</span>
-      </a>
-      <a class="app" href="https://www.messenger.com/">
-        <span class="icon" aria-hidden="true">M</span>
-        <span>Messenger</span>
-      </a>
-      <a class="app" href="https://www.tiktok.com/">
-        <span class="icon" aria-hidden="true">Tk</span>
-        <span>TikTok</span>
-      </a>
-      <a class="app" href="https://web.whatsapp.com/">
-        <span class="icon" aria-hidden="true">W</span>
-        <span>WhatsApp</span>
-      </a>
-    </nav>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Your pocket-sized rhythm section</p>
+      <h1 id="page-title">Make some noise.</h1>
+      <p class="subtitle">Eight sounds. One good groove. Tap a pad or use your keyboard.</p>
+    </section>
 
-    <p class="note">Android and each app decide whether a link opens the app or the website. This page cannot detect every installed app or force an app to open. You can still use the website in your browser.</p>
+    <section aria-labelledby="pads-title">
+      <div class="pad-heading">
+        <h2 class="section-label" id="pads-title">Drum pads</h2>
+        <span class="pad-count">01 — 08</span>
+      </div>
+      <div class="pads">
+        <button class="pad" type="button" data-sound="kick" data-key="q" style="--pad-accent:#ff744d" aria-label="Kick drum, Q key">
+          <span class="pad-label"><span class="pad-name">Kick</span><span class="pad-key">Q</span></span>
+          <span class="pad-kind">Low / punch</span>
+        </button>
+        <button class="pad" type="button" data-sound="snare" data-key="w" style="--pad-accent:#ff9b63" aria-label="Snare drum, W key">
+          <span class="pad-label"><span class="pad-name">Snare</span><span class="pad-key">W</span></span>
+          <span class="pad-kind">Snap / crack</span>
+        </button>
+        <button class="pad" type="button" data-sound="hat" data-key="e" style="--pad-accent:#f5c76d" aria-label="Closed hi-hat, E key">
+          <span class="pad-label"><span class="pad-name">Closed hat</span><span class="pad-key">E</span></span>
+          <span class="pad-kind">Tight / bright</span>
+        </button>
+        <button class="pad" type="button" data-sound="openhat" data-key="r" style="--pad-accent:#d5d982" aria-label="Open hi-hat, R key">
+          <span class="pad-label"><span class="pad-name">Open hat</span><span class="pad-key">R</span></span>
+          <span class="pad-kind">Wash / sizzle</span>
+        </button>
+        <button class="pad" type="button" data-sound="clap" data-key="a" style="--pad-accent:#bbd18a" aria-label="Hand clap, A key">
+          <span class="pad-label"><span class="pad-name">Clap</span><span class="pad-key">A</span></span>
+          <span class="pad-kind">Wide / layered</span>
+        </button>
+        <button class="pad" type="button" data-sound="rim" data-key="s" style="--pad-accent:#88c6a7" aria-label="Rim shot, S key">
+          <span class="pad-label"><span class="pad-name">Rim</span><span class="pad-key">S</span></span>
+          <span class="pad-kind">Dry / sharp</span>
+        </button>
+        <button class="pad" type="button" data-sound="tom" data-key="d" style="--pad-accent:#77b7bd" aria-label="Low tom, D key">
+          <span class="pad-label"><span class="pad-name">Low tom</span><span class="pad-key">D</span></span>
+          <span class="pad-kind">Round / tuned</span>
+        </button>
+        <button class="pad" type="button" data-sound="crash" data-key="f" style="--pad-accent:#8ba8dc" aria-label="Crash cymbal, F key">
+          <span class="pad-label"><span class="pad-name">Crash</span><span class="pad-key">F</span></span>
+          <span class="pad-kind">Big / bright</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Drum machine controls">
+      <label class="volume-control" for="volume">
+        Volume
+        <input id="volume" type="range" min="0" max="100" value="72" aria-label="Master volume">
+        <span class="volume-value" id="volume-value">72%</span>
+      </label>
+      <p class="hint">Keyboard: <kbd>Q W E R</kbd> &nbsp;·&nbsp; <kbd>A S D F</kbd></p>
+    </section>
+
+    <footer class="footer">
+      <span>NO SAMPLES. JUST SYNTHESIS.</span>
+      <span>Sound starts after your first tap.</span>
+    </footer>
   </main>
+
+  <script>
+    (() => {
+      const pads = [...document.querySelectorAll(".pad")];
+      const status = document.querySelector("#audio-status");
+      const statusText = document.querySelector("#status-text");
+      const volume = document.querySelector("#volume");
+      const volumeValue = document.querySelector("#volume-value");
+      let audioContext;
+      let masterGain;
+      let noiseBuffer;
+
+      function ensureAudio() {
+        if (!audioContext) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) {
+            statusText.textContent = "AUDIO NOT SUPPORTED";
+            throw new Error("Web Audio is not supported in this browser.");
+          }
+          audioContext = new AudioContext();
+          masterGain = audioContext.createGain();
+          masterGain.gain.value = Number(volume.value) / 100;
+          masterGain.connect(audioContext.destination);
+          noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 2, audioContext.sampleRate);
+          const samples = noiseBuffer.getChannelData(0);
+          for (let index = 0; index < samples.length; index += 1) {
+            samples[index] = Math.random() * 2 - 1;
+          }
+        }
+
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+
+        status.classList.add("is-ready");
+        statusText.textContent = "AUDIO READY";
+        return audioContext.currentTime;
+      }
+
+      function playTone(frequency, endFrequency, duration, type = "sine", level = 0.8) {
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        if (endFrequency) {
+          oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+        }
+        gain.gain.setValueAtTime(level, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+      }
+
+      function playNoise(duration, frequency, type, level, bursts = 1) {
+        const now = audioContext.currentTime;
+        for (let burst = 0; burst < bursts; burst += 1) {
+          const source = audioContext.createBufferSource();
+          const filter = audioContext.createBiquadFilter();
+          const gain = audioContext.createGain();
+          const start = now + burst * 0.018;
+          source.buffer = noiseBuffer;
+          filter.type = type;
+          filter.frequency.setValueAtTime(frequency, start);
+          gain.gain.setValueAtTime(level, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+          source.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+          source.start(start);
+          source.stop(start + duration);
+        }
+      }
+
+      const sounds = {
+        kick() {
+          const now = audioContext.currentTime;
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(150, now);
+          oscillator.frequency.exponentialRampToValueAtTime(43, now + 0.16);
+          gain.gain.setValueAtTime(1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          oscillator.connect(gain);
+          gain.connect(masterGain);
+          oscillator.start(now);
+          oscillator.stop(now + 0.43);
+        },
+        snare() {
+          playNoise(0.2, 1800, "highpass", 0.55);
+          playTone(190, 90, 0.12, "triangle", 0.38);
+        },
+        hat() {
+          playNoise(0.075, 7500, "highpass", 0.35);
+        },
+        openhat() {
+          playNoise(0.48, 6200, "highpass", 0.3);
+        },
+        clap() {
+          playNoise(0.11, 1400, "bandpass", 0.5, 3);
+        },
+        rim() {
+          playTone(1450, 720, 0.055, "triangle", 0.38);
+        },
+        tom() {
+          playTone(180, 75, 0.34, "sine", 0.75);
+        },
+        crash() {
+          playNoise(0.9, 4600, "highpass", 0.38);
+        }
+      };
+
+      function triggerPad(pad) {
+        try {
+          ensureAudio();
+          sounds[pad.dataset.sound]();
+          pad.classList.remove("is-playing");
+          requestAnimationFrame(() => pad.classList.add("is-playing"));
+          window.setTimeout(() => pad.classList.remove("is-playing"), 130);
+        } catch (error) {
+          console.error(error);
+          if (error.message !== "Web Audio is not supported in this browser.") {
+            statusText.textContent = "AUDIO COULD NOT START";
+          }
+        }
+      }
+
+      pads.forEach((pad) => {
+        pad.addEventListener("click", () => triggerPad(pad));
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const pad = pads.find((candidate) => candidate.dataset.key === event.key.toLowerCase());
+        if (pad) {
+          event.preventDefault();
+          triggerPad(pad);
+        }
+      });
+
+      volume.addEventListener("input", () => {
+        const value = Number(volume.value);
+        volumeValue.textContent = `${value}%`;
+        if (masterGain && audioContext) {
+          masterGain.gain.setTargetAtTime(value / 100, audioContext.currentTime, 0.015);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
